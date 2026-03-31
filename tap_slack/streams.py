@@ -37,13 +37,20 @@ class ChannelsStream(SlackStream):
         return params
 
     def post_process(self, row, context):
-        "Join the channel if not a member, but emit no data."
+        """Filter channels to only those the bot is a member of.
+
+        When auto_join_channels is enabled, non-member channels are joined first.
+        Non-member channels are always skipped to avoid wasting API calls on
+        child streams (messages, channel_members) that require membership.
+        """
         row = super().post_process(row, context)
-        # return all in selected_channels or default to all, exclude any in excluded_channels list
         channel_id = row["id"]
         if self._is_channel_included(channel_id):
-            if not row["is_member"] and self.config.get("auto_join_channels", False):
-                self._join_channel(channel_id)
+            if not row["is_member"]:
+                if self.config.get("auto_join_channels", False):
+                    self._join_channel(channel_id)
+                else:
+                    return None
             return row
 
     def _is_channel_included(self, channel_id: str) -> bool:
