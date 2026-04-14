@@ -23,7 +23,7 @@ dev = [
     "types-requests>=2.32.0",
 ]
 testing = [
-    "pytest>=8",
+    "pytest>=9.0.3",
     "singer-sdk[testing]",
 ]
 
